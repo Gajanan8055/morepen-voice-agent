@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morepen PDR - AI Voice Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 50%, #1976d2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d47a1, #1565c0);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #0d47a1;
+        }
+
+        .status-bar {
+            background: #f5f5f5;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: #e8f5e9;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #2e7d32;
+        }
+
+        .status-indicator.offline {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.offline .status-dot {
+            background: #f44336;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .chat-area {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .message.bot .message-avatar {
+            background: #0d47a1;
+            color: white;
+        }
+
+        .message.user .message-avatar {
+            background: #4caf50;
+            color: white;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-bubble {
+            background: white;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user .message-bubble {
+            background: #0d47a1;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.5s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 100% { opacity: 0.3; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-5px); }
+        }
+
+        .quick-actions {
+            padding: 15px 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #0d47a1;
+            color: white;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .voice-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: none;
+            background: #0d47a1;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn:hover {
+            background: #1565c0;
+            transform: scale(1.05);
+        }
+
+        .voice-btn.recording {
+            background: #c62828;
+            animation: pulse-red 1s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.5); }
+            50% { box-shadow: 0 0 0 15px rgba(198, 40, 40, 0); }
+        }
+
+        .text-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            border-color: #0d47a1;
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #4caf50;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover {
+            background: #43a047;
+            transform: scale(1.05);
+        }
+
+        .services-menu {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .services-menu h4 {
+            color: #0d47a1;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .service-item {
+            padding: 8px 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .contact-form {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .contact-form button {
+            width: 100%;
+            padding: 10px;
+            background: #0d47a1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .wave-animation {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            justify-content: center;
+            height: 30px;
+        }
+
+        .wave-bar {
+            width: 4px;
+            background: #0d47a1;
+            border-radius: 2px;
+            animation: wave 1s infinite;
+        }
+
+        .wave-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+        .wave-bar:nth-child(2) { height: 20px; animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { height: 15px; animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { height: 25px; animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { height: 10px; animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.5); }
+        }
+
+        .wave-animation .wave-bar {
+            animation-name: wave;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">MPDR</div>
+            <h1>Morepen PDR</h1>
+            <p>AI Voice Agent - Your Virtual Assistant</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-indicator" id="statusIndicator">
+                <span class="status-dot"></span>
+                <span id="statusText">Ready to assist</span>
+            </div>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+            <div class="message bot">
+                <div class="message-avatar">🤖</div>
+                <div class="message-bubble">
+                    Namaste! Welcome to <strong>Morepen Proprietary Drug Research</strong>. 
+                    <br><br>
+                    I'm your AI voice assistant, here to help you with:
+                    <br>• KSM & API Development
+                    <br>• Novel Polymorph & Salt Development
+                    <br>• DMF Filing
+                    <br>• Insilico Safety Assessment
+                    <br><br>
+                    How can I assist you today? Speak or type your query!
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="askQuestion('What services do you offer?')">Services</button>
+            <button class="quick-btn" onclick="askQuestion('Tell me about AI tools')">AI Tools</button>
+            <button class="quick-btn" onclick="askQuestion('How can I contact you?')">Contact</button>
+            <button class="quick-btn" onclick="askQuestion('What is your expertise?')">Expertise</button>
+        </div>
+
+        <div class="input-area">
+            <div class="input-row">
+                <input type="text" class="text-input" id="textInput" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendTextMessage()">➤</button>
+                <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Voice Agent Configuration
+        const COMPANY_INFO = {
+            name: "Morepen Proprietary Drug Research",
+            website: "https://www.morepenpdr.com",
+            services: [
+                "KSM & API Development",
+                "Novel Polymorph, Salt & ASD Development", 
+                "DMF Filing & Co-Development",
+                "Insilico Safety Assessment",
+                "AI-Based Route Scouting",
+                "Reaction Modelling & Process Optimization",
+                "US FDA Filing Expertise"
+            ],
+            aiTools: [
+                "AI Route Scouting",
+                "Reaction Condition Optimization",
+                "Process Safety Assessment",
+                "Impurity Safety Assessment",
+                "Proprietary Polymorph Screening (10000+ solvents)",
+                "High-Throughput ASD Screening"
+            ],
+            contact: {
+                email: "info@morepenpdr.com",
+                phone: "+91-40-XXXX-XXXX"
+            }
+        };
+
+        // Speech Recognition Setup
+        let recognition;
+        let isListening = false;
+
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('textInput').value = transcript;
+                if (event.results[0].isFinal) {
+                    sendTextMessage();
+                }
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                document.getElementById('voiceBtn').classList.remove('recording');
+                updateStatus('Ready to assist', false);
+            };
+
+            recognition.onerror = function() {
+                isListening = false;
+                document.getElementById('voiceBtn').classList.remove('recording');
+                updateStatus('Ready to assist', false);
+            };
+        }
+
+        // Text to Speech Setup
+        function speak(text) {
+            const synth = window.speechSynthesis;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.95;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            synth.speak(utterance);
+        }
+
+        // Toggle Voice Recording
+        function toggleVoice() {
+            if (!recognition) {
+                alert('Speech recognition not supported in this browser. Please use Chrome.');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+                isListening = false;
+                document.getElementById('voiceBtn').classList.remove('recording');
+            } else {
+                recognition.start();
+                isListening = true;
+                document.getElementById('voiceBtn').classList.add('recording');
+                updateStatus('Listening...', true);
+            }
+        }
+
+        // Update Status
+        function updateStatus(text, isActive) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            statusText.textContent = text;
+            indicator.className = 'status-indicator' + (isActive ? '' : '');
+        }
+
+        // Add Message to Chat
+        function addMessage(text, isBot = true) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isBot ? 'bot' : 'user'}`;
+            
+            const avatar = isBot ? '🤖' : '👤';
+            const bubble = `<div class="message-bubble">${text}</div>`;
+            const avatarHtml = `<div class="message-avatar">${avatar}</div>`;
+            
+            messageDiv.innerHTML = avatarHtml + bubble;
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Show Typing Indicator
+        function showTyping() {
+            const chatArea = document.getElementById('chatArea');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-bubble">
+                    <div class="wave-animation">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(typingDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Hide Typing Indicator
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        // Process Query and Generate Response
+        function processQuery(query) {
+            const q = query.toLowerCase();
+
+            // Greetings
+            if (q.includes('hello') || q.includes('hi') || q.includes('namaste') || q.includes('hey')) {
+                return "Namaste! Welcome to Morepen PDR. How can I help you today? You can ask about our services, AI tools, or how to contact us.";
+            }
+
+            // Services
+            if (q.includes('service') || q.includes('offer') || q.includes('what do you')) {
+                let response = "We offer comprehensive pharmaceutical R&D services:\n\n";
+                COMPANY_INFO.services.forEach(s => {
+                    response += `• ${s}\n`;
+                });
+                response += "\nWhich service would you like to know more about?";
+                return response;
+            }
+
+            // AI Tools
+            if (q.includes('ai') || q.includes('tool') || q.includes('software')) {
+                let response = "We use proprietary AI tools for faster drug development:\n\n";
+                COMPANY_INFO.aiTools.forEach(t => {
+                    response += `• ${t}\n`;
+                });
+                response += "\nOur AI tools have reduced time-to-candidate by 60%!";
+                return response;
+            }
+
+            // Contact
+            if (q.includes('contact') || q.includes('email') || q.includes('phone') || q.includes('reach')) {
+                return `You can reach us at:\n\n📧 Email: ${COMPANY_INFO.contact.email}\n🌐 Website: ${COMPANY_INFO.website}\n\nWould you like me to help you draft an inquiry?`;
+            }
+
+            // Expertise
+            if (q.includes('expert') || q.includes('specialty') || q.includes('experience')) {
+                return "Our core specialties include:\n\n🧪 Insilico Chemistry - AI-based route scouting, reaction modeling, process safety\n\n💊 KSM & API Development - Design, crystallization, impurity rejection, yield optimization\n\n🔬 Solid State Development - Polymorph screening, salt selection, ASD development\n\nWe have expertise in US FDA filings and complex DMF submissions.";
+            }
+
+            // DMF Filing
+            if (q.includes('dmf') || q.includes('fda') || q.includes('filing')) {
+                return "We have proven expertise in US FDA filings, including complex DMF submissions. Our team handles documentation for global regulatory markets. Would you like to discuss your filing requirements?";
+            }
+
+            // Collaboration
+            if (q.includes('collaborat') || q.includes('partner') || q.includes('work together')) {
+                return "We'd love to collaborate! We offer:\n\n🤝 Co-development opportunities\n📝 Licensing partnerships\n🔬 Outsourced R&D services\n\nin KSM, API, and differentiated product development. Please share your requirements or contact our team directly.";
+            }
+
+            // Polymorph / Salt
+            if (q.includes('polymorph') || q.includes('salt') || q.includes('asd')) {
+                return "Our proprietary screening model can screen over 10,000+ solvents for polymorph screening. We also screen all approved salts for NCE molecules in terms of solubility and stability. This creates novel IP and business opportunities.";
+            }
+
+            // Default
+            return "Thank you for your query about '" + query + "'. Our team at Morepen PDR specializes in AI-driven drug discovery and pharmaceutical R&D. Could you please:\n\n1. Specify which service interests you\n2. Share your project requirements\n3. Or contact us directly for detailed assistance\n\nI'm here to help!";
+        }
+
+        // Send Message
+        function sendTextMessage() {
+            const input = document.getElementById('textInput');
+            const query = input.value.trim();
+            
+            if (!query) return;
+
+            // Add user message
+            addMessage(query, false);
+            input.value = '';
+
+            // Show typing
+            showTyping();
+            updateStatus('Thinking...', true);
+
+            // Process after delay
+            setTimeout(() => {
+                hideTyping();
+                const response = processQuery(query);
+                addMessage(response.replace(/\n/g, '<br>'));
+                speak(response.replace(/[^a-zA-Z0-9 .,!?]/g, ''));
+                updateStatus('Ready to assist', false);
+            }, 1000);
+        }
+
+        // Ask predefined question
+        function askQuestion(question) {
+            document.getElementById('textInput').value = question;
+            sendTextMessage();
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendTextMessage();
+            }
+        }
+
+        // Initial greeting
+        setTimeout(() => {
+            speak("Namaste! Welcome to Morepen PDR. I'm your AI assistant.");
+        }, 1000);
+    </script>
+</body>
+</html>
